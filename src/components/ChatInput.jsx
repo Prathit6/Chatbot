@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Chatbot from "chatbot-package-prathit";
 
-export function ChatInput({ chatMessages, setChatMessages }) {
+export function ChatInput({ setChatMessages }) {
   const [inputText, setInputText] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +19,7 @@ export function ChatInput({ chatMessages, setChatMessages }) {
 
     let reply;
     try {
-      const r = await fetch("http://localhost:5001/api/chat", {
+      const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text }),
@@ -27,7 +27,7 @@ export function ChatInput({ chatMessages, setChatMessages }) {
       if (!r.ok) throw new Error("API error");
       reply = (await r.json()).reply;
     } catch {
-      reply = Chatbot.getResponse(text); // fallback
+      reply = Chatbot.getResponse(text); // fallback agar API fail ho
     }
 
     setChatMessages((prev) => [
@@ -55,4 +55,3 @@ export function ChatInput({ chatMessages, setChatMessages }) {
     </form>
   );
 }
-
