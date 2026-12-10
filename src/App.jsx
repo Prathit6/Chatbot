@@ -1,32 +1,21 @@
-
 import { useState } from "react";
 import { ChatInput } from "./components/ChatInput";
 import { ChatMessages } from "./components/ChatMessages";
-import './App.css';
-
-
+import "./App.css";
 
 function App() {
-  const [chatmassages, setChatMassages] = useState([
-   
-  ]);
+  const [chatMessages, setChatMessages] = useState([]);
 
   return (
-    <div
-      className=" app-container
-              max-w-[600px]
-              h-screen
-              ml-auto 
-              mr-auto
-              "
-    >
-    <ChatMessages chatmassages={chatmassages} />
+    <div className="app-container max-w-[600px] h-screen ml-auto mr-auto">
+      <ChatMessages chatMessages={chatMessages} />
       <ChatInput
-        chatmassages={chatmassages}
-        setChatMassages={setChatMassages}
+        chatMessages={chatMessages}
+        setChatMessages={setChatMessages}
       />
-     
     </div>
   );
 }
-export default App
+
+export default App;
+App;

@@ -1,29 +1,22 @@
 import { useEffect, useRef } from "react";
 import { ChatMessage } from "./ChatMessage";
 
-export function ChatMessages({ chatmassages }) {
-  /*... is known as spread opearator it can 
-          make the copy of and array */
-  // react will run the function when any component is created
-  //the second perameteris dependency array
+export function ChatMessages({ chatMessages }) {
   const chatMessagesRef = useRef(null);
+
+  // Jab bhi naya message aaye, container ko neeche scroll karo
   useEffect(() => {
     const containerElem = chatMessagesRef.current;
     if (containerElem) {
       containerElem.scrollTop = containerElem.scrollHeight;
     }
-  }, [chatmassages]);
+  }, [chatMessages]);
 
   return (
     <div className="chat-message-container" ref={chatMessagesRef}>
-      {chatmassages.map((chatMassage) => {
-        return (
-          <ChatMessage
-            massage={chatMassage.massage}
-            sender={chatMassage.sender}
-          />
-        );
-      })}
+      {chatMessages.map((m) => (
+        <ChatMessage key={m.id} message={m.message} sender={m.sender} />
+      ))}
     </div>
   );
 }

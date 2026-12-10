@@ -1,81 +1,58 @@
-   
-   import { useState } from "react";
-   import { Chatbot } from "supersimpledev";
-   
-   
-   export function ChatInput({ chatmassages, setChatMassages }) {
-        const [inputText, setInputText] = useState("");
+import { useState } from "react";
+import Chatbot from "chatbot-package-prathit";
 
-        function saveInputText(event) {
-          setInputText(event.target.value);
-        }
+export function ChatInput({ chatMessages, setChatMessages }) {
+  const [inputText, setInputText] = useState("");
+  const [loading, setLoading] = useState(false);
 
-        function sendMessage() {
-          const newChatMessages = [
-            ...chatmassages,
-            {
-              massage: inputText,
-              sender: "user",
-            },
-          ];
-          setChatMassages(newChatMessages);
+  async function sendMessage(e) {
+    e.preventDefault();
+    const text = inputText.trim();
+    if (!text || loading) return;
 
-          const res = Chatbot.getResponse(inputText);
-          //  console.log(res);
+    setChatMessages((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), message: text, sender: "user" },
+    ]);
+    setInputText("");
+    setLoading(true);
 
-          setChatMassages([
-            ...newChatMessages,
-            {
-              massage: res,
-              sender: "robot",
-            },
-          ]);
+    let reply;
+    try {
+      const r = await fetch("http://localhost:5001/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text }),
+      });
+      if (!r.ok) throw new Error("API error");
+      reply = (await r.json()).reply;
+    } catch {
+      reply = Chatbot.getResponse(text); // fallback
+    }
 
-          setInputText("");
-        }
+    setChatMessages((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), message: reply, sender: "robot" },
+    ]);
+    setLoading(false);
+  }
 
-        return (
-          <div
-            className="
-                flex
-                grow-1
-                chat-input-container
-                "
-          >
-            <input
-              placeholder=" Send a massage to chatbot"
-              size="30"
-              onChange={saveInputText}
-              value={inputText}
-              className="
-                       py-3 
-                       px-5 
-                       border 
-                       text-[15px]  
-                       rounded-md
-                       grow
-                       mb-[60px]
+  return (
+    <form onSubmit={sendMessage} className="flex chat-input-container">
+      <input
+        placeholder="Send a message to chatbot"
+        value={inputText}
+        onChange={(e) => setInputText(e.target.value)}
+        className="py-3 px-5 border text-[15px] rounded-md grow bg-[#F0F0F0] text-gray-800 placeholder-gray-400"
+      />
+      <button
+        type="submit"
+        disabled={loading}
+        className="bg-[rgb(25,135,84)] text-white px-[5px] cursor-pointer ml-[10px] text-[15px] rounded-[10px] w-[80px] h-[50px] disabled:opacity-50"
+      >
+        {loading ? "..." : "Send"}
+      </button>
+    </form>
+  );
+}
 
-                       "
-            />
-           <button
-  onClick={sendMessage}
-  className="
-    bg-[rgb(25,135,84)] 
-    text-white 
-    border-0 
-    px-[5px]  
-    cursor-pointer
-    ml-[1px] /* Reduce margin */
-    text-[15px]  /* Smaller font size */
-    rounded-[10px]  /* Slightly smaller border-radius */
-    w-[80px] /* Set a smaller width */
-    h-[50px] /* Set a smaller height */
-  "
->
-  Send
-</button>
-
-          </div>
-        );
-      }

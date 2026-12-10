@@ -5,6 +5,8 @@
   justify-items: center;
   gap: 2;
   align-items: start;
+
+
  
 
 }
@@ -14,10 +16,12 @@
   justify-items: center;
   gap: 2;
   align-items: start;
+  
 }
 .chat-message-content{
 
- background-color: #e5e7eb; 
+  background-color: #4CAF50;
+  color: #FFFFFF;
  padding: 12px; 
  border-radius: 8px;
  max-width: 320px;
